@@ -89,21 +89,6 @@ export async function connect() {
     shouldSyncHistoryMessage: () => false,
   });
 
-  if (!socket.authState.creds.registered) {
-    clearScreenWithBanner();
-    console.log('Informe o número do bot (SP/RJ exigem 9º dígito). \nExemplo: "+5511912345678", demais estados: "+554112345678":');
-
-    const phoneNumber = await question("Número: ");
-
-    if (!phoneNumber) {
-      errorLog('Número de telefone inválido! Tente novamente com o comando "npm start".');
-      process.exit(1);
-    }
-
-    const code = await socket.requestPairingCode(onlyNumbers(phoneNumber));
-    console.log(`Código de pareamento: ${formatPairingCode(code)}`);
-  }
-
   socket.ev.on("connection.update", async (update) => {
     const { connection, lastDisconnect } = update;
 
@@ -182,6 +167,21 @@ O prefixo padrão definido no config.js é ${PREFIX}`);
   });
 
   socket.ev.on("creds.update", saveCreds);
+
+  if (!socket.authState.creds.registered) {
+    clearScreenWithBanner();
+    console.log('Informe o número do WhatsApp com país + DDD + número, usando os dígitos que aparecem na sua conta. Exemplo: 5511999999999.');
+
+    const phoneNumber = await question("Número: ");
+
+    if (!phoneNumber) {
+      errorLog('Número de telefone inválido! Tente novamente com o comando "npm start".');
+      process.exit(1);
+    }
+
+    const code = await socket.requestPairingCode(onlyNumbers(phoneNumber));
+    console.log(`Código de pareamento: ${formatPairingCode(code)}`);
+  }
 
   return socket;
 }
